@@ -1,6 +1,80 @@
-> **Unofficial fork of [makerjackie/yarn-planet](https://github.com/makerjackie/yarn-planet) (MIT).** This fork adds an **offline single-player mode**: no server is needed, so it runs on GitHub Pages alone. The other travelers you meet and the threads wrapped around the title planet are **simulated** (not real players); your own finished walks are kept in your browser. Pass `?online=<origin>` or build with `VITE_ONLINE=1` to use the original online mode.
->
-> 이 저장소는 makerjackie/yarn-planet(MIT)의 비공식 포크입니다. 서버 없이 GitHub Pages만으로 동작하는 **오프라인 싱글 모드**를 추가했습니다. 만나는 여행자와 타이틀 행성의 실은 **시뮬레이션**이며 실제 플레이어가 아닙니다. 내가 걸은 실은 브라우저에 저장됩니다.
+<p align="center"><img src="docs/screenshots/ch1-title.png" alt="털실 행성 오프라인 타이틀 화면" width="320"></p>
+
+# 털실 행성 오프라인 (Yarn Planet Offline)
+
+> **비공식 포크입니다.** [makerjackie/yarn-planet](https://github.com/makerjackie/yarn-planet)(MIT)에 **서버 없이 GitHub Pages만으로 동작하는 오프라인 싱글 모드**를 추가했습니다. 원작자의 LICENSE와 저작권 표기를 그대로 유지합니다.
+
+**플레이:** https://sigco3111.github.io/yarn-planet-offline/ (휴대폰과 PC 브라우저, 설치 없음)
+
+## 소개
+
+커다란 실타래를 지고 연필 스케치 같은 작은 행성을 걷는 산책 게임입니다. 걸은 길이 그대로 색실이 되고, 발전기에서 등대로, 샘에서 물레방아로 실을 이어 주면 그 자리에서 수채화처럼 색이 번지며 마을이 깨어납니다. 한국어를 포함해 5개 언어(간체, 번체, 영어, 일본어, 한국어)를 지원하고, 진행 상황은 브라우저에 저장됩니다.
+
+## 이 포크에서 달라진 점 (오프라인 싱글 모드)
+
+원작은 접속한 다른 플레이어 표시와 타이틀의 실 감김을 Cloudflare 서버에 의존합니다. 이 포크는 서버 없이 같은 화면을 구성합니다.
+
+- 행성에서 만나는 **여행자 3명은 시뮬레이션**입니다. 실제 플레이어가 아니며, 걸어 다니고 인사(👋)에 답해 줍니다.
+- 밤 타이틀 화면에 감긴 **실 18개도 시뮬레이션**입니다. 내가 끝까지 걸은 실은 이 브라우저에만 저장되어 타이틀에 함께 감깁니다.
+- 서버 요청(`/api`, WebSocket)이 없습니다. 원작 온라인 방식으로 돌리려면 주소에 `?online=<서버 주소>`를 붙이거나 `VITE_ONLINE=1`로 빌드하세요.
+- GitHub Pages 배포 워크플로(`.github/workflows/pages.yml`)를 추가하고, 하위 경로(`/yarn-planet-offline/`)에서 두 챕터가 모두 열리도록 빌드 기준 경로를 설정할 수 있게 했습니다.
+
+## 주요 기능
+
+- 1장 "다시 켜지다": 항구, 공방 언덕, 옛 거리와 큰 나무, 연결할 실 9개
+- 2장 "구름 목장": 새 행성에서 도망친 구름 양을 올가미로 몰아 돌아오게 하고, 황금 실로 행성을 한 바퀴 둘러 리본을 묶습니다
+- 5개 언어 전환, 엽서 저장, 휴대폰 조이스틱과 버튼 조작
+- 모든 모델, 캐릭터, 애니메이션, 셰이더, 소리를 코드로 생성(이미지와 오디오 파일 없음)
+
+## 스크린샷
+
+| 1장 | 2장 |
+|---|---|
+| <img src="docs/screenshots/ch1-play.png" width="260" alt="1장 플레이"> | <img src="docs/screenshots/ch2-play.png" width="260" alt="2장 플레이"> |
+
+화면 가운데 위 "3 other travelers here"는 시뮬레이션 여행자 수입니다.
+
+## 조작
+
+| 키보드 / 마우스 | 휴대폰 | 동작 |
+|---|---|---|
+| `W` `A` `S` `D` / 방향키 | 조이스틱 | 걷기 |
+| `Shift` | | 달리기 |
+| `Space` | 점프 버튼 | 점프 |
+| `E` | 행동 버튼 | 대화, 실 집기, 연결 |
+| `R` | 감기 버튼 | 실 되감기 |
+| `G` | 👋 버튼 | 인사하기 (시뮬레이션 여행자가 답함) |
+| 드래그 / 휠 | 드래그 | 시점 이동, 확대 축소 |
+| `Esc` | | 설정, 창 닫기 |
+
+## 설치와 실행
+
+```bash
+npm ci
+npm run dev        # http://127.0.0.1:4173
+npm test           # 테스트 145개
+npm run build      # tsc + vite 빌드 (dist/)
+# GitHub Pages처럼 하위 경로로 배포할 때
+VITE_BASE=/yarn-planet-offline/ npm run build
+```
+
+`main`에 푸시하면 GitHub Actions가 테스트와 빌드 후 Pages에 배포합니다(저장소 설정에서 Pages 소스를 GitHub Actions로).
+
+## 기술 메모
+
+- Three.js(툰 셰이딩과 잉크 외곽선), three-mesh-bvh(충돌), Vite, TypeScript
+- 오프라인 모드는 `src/net/offline.ts`에 있습니다. 시뮬레이션 여행자와 타이틀 실을 만들고, 서버 대신 `localStorage`(`yarn:offline:threads:v1`)에 내 실을 저장합니다. 기존 `src/net/online.ts`의 인터페이스를 그대로 따릅니다.
+- 시뮬레이션 여행자는 고정 반지름의 구면 위를 걷기 때문에 지형이 높은 곳에서 약간 파묻힐 수 있습니다. 한글 글꼴은 사용자 기기의 시스템 글꼴을 사용합니다.
+
+## 라이선스와 크레딧
+
+- 원작: **毛线星球 · Yarn Planet** by [makerjackie](https://github.com/makerjackie/yarn-planet), MIT License (`LICENSE`). 원작은 Claude Opus 5.5로 제작되었습니다.
+- 이 포크의 변경분(오프라인 모드, 워크플로, 한글 README)도 같은 MIT 라이선스를 따릅니다.
+- 의존 라이브러리 고지는 `THIRD_PARTY_NOTICES.md`와 빌드 산출물의 `licenses.md`를 참고하세요.
+
+---
+
+# 원작 README (English / 中文)
 
 # 毛线星球 · Yarn Planet
 
